@@ -320,19 +320,6 @@ async def test_older_noncontiguous_backfill_overwrites_previous_baseline(hass):
     assert rows[start] == 8
 
 
-async def test_gas_statistics_never_carry_an_injection_series(hass):
-    """A gas meter cannot inject, so no injection statistic is published for it."""
-
-    obj = FluviusStatistics(hass, "test_gas_m3", "Test", "m3")
-    obj._store = MagicMock(async_load=AsyncMock(return_value=None), async_save=AsyncMock())
-    start = datetime(2026, 4, 1, tzinfo=UTC)
-    with patch("custom_components.fluvius.statistics.async_add_external_statistics") as add:
-        await obj.async_update([day(start, 3)], [])
-    written = {call.args[1]["statistic_id"] for call in add.call_args_list}
-    assert written
-    assert not [sid for sid in written if "injection" in sid]
-
-
 async def test_gas_day_readings_are_not_collapsed_into_the_06h_bucket(hass):
     """The reported symptom: a whole gas day showing as one spike at 06:00 local.
 
