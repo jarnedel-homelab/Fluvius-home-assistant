@@ -54,6 +54,7 @@ async def test_user_flow_success(hass):
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
     assert result["title"] == f"Fluvius {USER_INPUT[CONF_EAN]}"
     assert result["data"] == USER_INPUT
+    assert result["result"].unique_id == USER_INPUT[CONF_EAN]
 
 
 async def test_user_flow_invalid_auth(hass):
@@ -102,15 +103,6 @@ async def _submit_user_flow(hass, user_input):
             context={"source": "user"},
             data=user_input,
         )
-
-
-async def test_first_meter_owns_the_bare_ean(hass):
-    """A single meter keeps the EAN as unique ID, like every existing entry."""
-
-    result = await _submit_user_flow(hass, USER_INPUT)
-
-    assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
-    assert result["result"].unique_id == USER_INPUT[CONF_EAN]
 
 
 async def test_second_meter_on_same_ean_gets_its_own_entry(hass):
